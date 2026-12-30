@@ -974,6 +974,16 @@ var funcDesc = map[string]FunctionDescription{
 		Example:     "jr template run --embedded '{{name_f}}'",
 		Output:      "Lisa",
 	},
+	"nano": {
+		Name:        "nano",
+		Category:    "finance",
+		Description: "returns a Nano (XNO) address with a valid checksum",
+		Parameters:  "",
+		Localizable: false,
+		Return:      "string",
+		Example:     "jr template run --embedded '{{nano}}'",
+		Output:      "nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3",
+	},
 	"nearby_gps": {
 		Name:        "nearby_gps",
 		Category:    "address",

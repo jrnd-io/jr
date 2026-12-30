@@ -165,6 +165,7 @@ var fmap = map[string]interface{}{
 	"cusip":        Cusip,
 	"ethereum":     Ethereum,
 	"isin":         Isin,
+	"nano":         Nano,
 	"sedol":        Sedol,
 	"stock_symbol": StockSymbol,
 	"swift":        Swift,

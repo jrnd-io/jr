@@ -21,8 +21,11 @@
 package functions_test
 
 import (
-	"github.com/jrnd-io/jr/pkg/functions"
+	"encoding/hex"
+	"regexp"
 	"testing"
+
+	"github.com/jrnd-io/jr/pkg/functions"
 )
 
 type cardTestcase struct {
@@ -77,5 +80,29 @@ func TestSedol(t *testing.T) {
 	check := functions.SedolCheckDigit(sedol)
 	if check != "4" {
 		t.Error("Cusip digit for", sedol, " is not right, it's ", check, " should be ", "4")
+	}
+}
+
+func TestNanoAddress(t *testing.T) {
+	// Nano's genesis account, and a key whose first byte is zero
+	vectors := map[string]string{
+		"e89208dd038fbb269987689621d52292ae9c35941a7484756ecced92a65093ba": "nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3",
+		"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f": "nano_11131a3ia3a81w61k4id3i8iw5ri46b3871o4rdji8at5eg3t9izij86w3hz",
+	}
+	for key, address := range vectors {
+		k, _ := hex.DecodeString(key)
+		if got := functions.NanoAddress(k); got != address {
+			t.Errorf("NanoAddress(%s) = %s, want %s", key, got, address)
+		}
+	}
+}
+
+func TestNano(t *testing.T) {
+	shape := regexp.MustCompile(`^nano_[13][13-9a-km-uw-z]{59}$`)
+	for i := 0; i < 100; i++ {
+		address := functions.Nano()
+		if !shape.MatchString(address) {
+			t.Errorf("Nano() = %s, not a Nano address", address)
+		}
 	}
 }

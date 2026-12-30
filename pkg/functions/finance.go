@@ -22,9 +22,12 @@ package functions
 
 import (
 	"fmt"
+	"math/big"
 	"math/rand"
 	"strconv"
 	"strings"
+
+	"golang.org/x/crypto/blake2b"
 )
 
 // Account returns a random account number of given length
@@ -89,6 +92,40 @@ func CreditCard(issuer string) string {
 func Ethereum() string {
 	eth, _ := Regex("^0x[a-fA-F0-9]{40}$")
 	return eth
+}
+
+// Nano returns a Nano (XNO) address with a valid checksum
+func Nano() string {
+	key := make([]byte, 32)
+	for i := range key {
+		key[i] = byte(Random.Intn(256))
+	}
+	return NanoAddress(key)
+}
+
+const nanoAlphabet = "13456789abcdefghijkmnopqrstuwxyz"
+
+// NanoAddress encodes a 32 bytes public key as a Nano address: "nano_", then the key after 4 zero bits
+// (52 characters) and its checksum, the 5 bytes BLAKE2b hash of the key in reverse order (8 characters)
+func NanoAddress(key []byte) string {
+	h, _ := blake2b.New(5, nil)
+	h.Write(key)
+	sum := h.Sum(nil)
+	for i, j := 0, len(sum)-1; i < j; i, j = i+1, j-1 {
+		sum[i], sum[j] = sum[j], sum[i]
+	}
+	return "nano_" + nanoBase32(new(big.Int).SetBytes(key), 52) + nanoBase32(new(big.Int).SetBytes(sum), 8)
+}
+
+func nanoBase32(n *big.Int, length int) string {
+	out := make([]byte, length)
+	mask := big.NewInt(31)
+	digit := new(big.Int)
+	for i := length - 1; i >= 0; i-- {
+		out[i] = nanoAlphabet[digit.And(n, mask).Int64()]
+		n.Rsh(n, 5)
+	}
+	return string(out)
 }
 
 // Isin returns a valid 12 characters Isin code
